@@ -22,3 +22,13 @@ replay_*.log
 *.jfr
 
 local.properties
+
+# IDE, OS and build output
+out/
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+runs/
