@@ -4,8 +4,6 @@ import dev.furq.holodisplays.data.display.BlockDisplay
 import dev.furq.holodisplays.data.display.EntityDisplay
 import dev.furq.holodisplays.data.display.ItemDisplay
 import dev.furq.holodisplays.data.display.TextDisplay
-import eu.pb4.sgui.api.ClickType
-import eu.pb4.sgui.api.gui.SimpleGui
 import net.minecraft.ChatFormatting
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
@@ -37,8 +35,7 @@ object GuiUtils {
     )
 
     fun createBorderItem() = createGuiItem(
-        //~ if >=26.2 'GRAY_STAINED_GLASS_PANE' -> 'STAINED_GLASS_PANE.gray'
-        item = Items.STAINED_GLASS_PANE.gray,
+        item = Items.GRAY_STAINED_GLASS_PANE,
         name = ""
     )
 
@@ -64,12 +61,12 @@ object GuiUtils {
         title: String,
         size: Int,
         borderSlots: List<Int>
-    ): SimpleGui = SimpleGui(type, player, false).apply {
+    ): ServerGui = ServerGui(type, player).apply {
         this.title = Component.literal(title)
         setupBorders(size, borderSlots)
     }
 
-    private fun SimpleGui.setupBorders(totalSlots: Int, excludeSlots: List<Int>) {
+    private fun ServerGui.setupBorders(totalSlots: Int, excludeSlots: List<Int>) {
         val excluded = excludeSlots.toSet()
         for (i in 0 until totalSlots) {
             if (i !in excluded) {
@@ -123,7 +120,7 @@ object GuiUtils {
     }
 
     fun setupPaginationButtons(
-        gui: SimpleGui,
+        gui: ServerGui,
         pageInfo: PageInfo,
         onPrevious: () -> Unit,
         onNext: () -> Unit
@@ -145,7 +142,7 @@ object GuiUtils {
         }
     }
 
-    fun setupBackButton(gui: SimpleGui, slot: Int, onBack: () -> Unit) {
+    fun setupBackButton(gui: ServerGui, slot: Int, onBack: () -> Unit) {
         gui.setSlot(slot, createBackItem()) { _, _, _, _ -> onBack() }
     }
 
@@ -153,7 +150,6 @@ object GuiUtils {
         "$baseTitle (${pageInfo.currentPage + 1}/${pageInfo.maxPages + 1})"
 
     fun ClickType.isRightClick(): Boolean {
-        //~ if >=26.1 'isRight' -> 'this == ClickType.MOUSE_RIGHT'
         return this == ClickType.MOUSE_RIGHT
     }
 }

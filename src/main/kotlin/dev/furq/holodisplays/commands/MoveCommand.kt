@@ -35,8 +35,7 @@ object MoveCommand {
             context.source.position
         }
         return requirePlayer(context)?.let { player ->
-            //~ if >=1.21.11 'location' -> 'identifier'
-            HologramManager.updatePosition(name, pos, context.source.level.dimension().identifier().toString(), context.source)
+            HologramManager.updatePosition(name, pos, context.source.level.dimension().location().toString(), context.source)
             HologramEdit.open(player, name)
             1
         } ?: 0

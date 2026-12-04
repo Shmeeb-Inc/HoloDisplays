@@ -52,8 +52,7 @@ object ViewerHandler {
 
     fun updateHologramIndex(name: String, position: HologramData.Position) {
         removeHologramIndex(name)
-        //~ if >=26.1 'asLong' -> 'pack'
-        val chunkLong = ChunkPos.pack(
+        val chunkLong = ChunkPos.asLong(
             position.x.toInt() shr 4,
             position.z.toInt() shr 4
         )
@@ -181,12 +180,10 @@ object ViewerHandler {
     }
 
     fun updatePlayerVisibility(player: ServerPlayer) {
-        //~ if >=1.21.11 'location' -> 'identifier'
-        val playerWorld = player.level().dimension().identifier().toString()
+        val playerWorld = player.level().dimension().location().toString()
         val playerChunkX = player.chunkPosition().x
         val playerChunkZ = player.chunkPosition().z
-        //~ if >=26.1 'asLong' -> 'pack'
-        val playerChunkLong = ChunkPos.pack(playerChunkX, playerChunkZ)
+        val playerChunkLong = ChunkPos.asLong(playerChunkX, playerChunkZ)
 
         val viewDistance = playerManager?.viewDistance ?: 10
 
@@ -197,8 +194,7 @@ object ViewerHandler {
             val nearby = mutableSetOf<String>()
             for (x in -viewDistance..viewDistance) {
                 for (z in -viewDistance..viewDistance) {
-                    //~ if >=26.1 'asLong' -> 'pack'
-                    val chunkLong = ChunkPos.pack(playerChunkX + x, playerChunkZ + z)
+                    val chunkLong = ChunkPos.asLong(playerChunkX + x, playerChunkZ + z)
                     hologramChunkMap[chunkLong]?.let { nearby.addAll(it) }
                 }
             }

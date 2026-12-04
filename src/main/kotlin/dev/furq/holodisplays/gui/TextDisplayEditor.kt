@@ -94,8 +94,7 @@ object TextDisplayEditor {
 
             setSlot(29, GuiUtils.createGuiItem(
                 name = "Shadow",
-                //~ if >=26.2 'GRAY_DYE' -> 'DYE.gray'
-                item = Items.DYE.gray,
+                item = Items.GRAY_DYE,
                 lore = GuiUtils.createCombinedLore("Current" to (display.shadow ?: false).toString(), "Click to toggle")
             )) { _, _, _, _ ->
                 val currentValue = display.shadow ?: false

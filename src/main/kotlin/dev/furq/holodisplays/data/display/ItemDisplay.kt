@@ -20,7 +20,9 @@ data class ItemDisplay(
     override val rightRotation: Quaternionf? = null,
     override val scale: Vector3f? = null,
     override val billboardMode: BillboardConstraints? = null,
-    override val conditionalPlaceholder: String? = null
+    override val conditionalPlaceholder: String? = null,
+    // Extra 1.21 item components in command syntax, e.g. [minecraft:enchantment_glint_override=true]
+    val components: String? = null
 ) : BaseDisplay() {
     class Builder : BaseDisplay.Builder<ItemDisplay> {
         var id: String = ""

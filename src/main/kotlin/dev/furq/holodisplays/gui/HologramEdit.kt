@@ -137,8 +137,7 @@ object HologramEdit {
                                 HologramManager.updatePosition(
                                     name,
                                     Vec3(x.toDouble(), y.toDouble(), z.toDouble()),
-                                    //~ if >=1.21.11 'location' -> 'identifier'
-                                    player.level().dimension().identifier().toString(),
+                                    player.level().dimension().location().toString(),
                                     player.createCommandSourceStack()
                                 )
                                 open(player, name)
@@ -157,8 +156,7 @@ object HologramEdit {
         HologramManager.updatePosition(
             name,
             player.position(),
-            //~ if >=1.21.11 'location' -> 'identifier'
-            player.level().dimension().identifier().toString(),
+            player.level().dimension().location().toString(),
             player.createCommandSourceStack()
         )
         open(player, name)

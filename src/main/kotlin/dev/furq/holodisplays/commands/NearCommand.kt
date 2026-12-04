@@ -21,8 +21,7 @@ object NearCommand {
 
     private fun execute(context: CommandContext<CommandSourceStack>, radius: Int): Int {
         return requirePlayer(context)?.let { player ->
-            //~ if >=1.21.11 'location' -> 'identifier'
-            val world = player.level().dimension().identifier().toString()
+            val world = player.level().dimension().location().toString()
             val playerPos = player.position()
             val radiusSq = radius * radius
 

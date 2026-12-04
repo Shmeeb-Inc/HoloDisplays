@@ -5,17 +5,15 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import dev.furq.holodisplays.HoloDisplays
 import dev.furq.holodisplays.gui.MainMenu
 import dev.furq.holodisplays.utils.CommandUtils.requirePlayer
-import me.lucko.fabric.api.permissions.v0.Permissions
-//? if >=1.21.11
-import net.minecraft.server.permissions.PermissionLevel
+import dev.furq.holodisplays.utils.Permissions
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 
 object MainCommand {
+    // No "holo": EufranioUtils' player holograms own /holo on PokeSaga, and Brigadier would merge the two trees
     private val commandAliases = listOf(
         HoloDisplays.MOD_ID.lowercase(),
-        "hd",
-        "holo"
+        "hd"
     )
 
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
@@ -26,8 +24,7 @@ object MainCommand {
 
     private fun buildCommand(alias: String): LiteralArgumentBuilder<CommandSourceStack> {
         return Commands.literal(alias)
-            //~ if >=1.21.11 '2' -> 'PermissionLevel.GAMEMASTERS'
-            .requires(Permissions.require("holodisplays.admin", PermissionLevel.GAMEMASTERS))
+            .requires(Permissions::isAdmin)
             .executes { context ->
                 requirePlayer(context)?.let {
                     MainMenu.openMainMenu(it)

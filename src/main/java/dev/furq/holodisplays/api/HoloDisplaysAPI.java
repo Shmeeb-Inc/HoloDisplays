@@ -23,6 +23,16 @@ public interface HoloDisplaysAPI {
     }
 
     /**
+     * Sets the parser that formats display text and resolves placeholders for every hologram.
+     * Until one is set, text is shown as written.
+     *
+     * @param parser The parser to use
+     */
+    static void setPlaceholderParser(PlaceholderParser parser) {
+        HoloDisplaysAPIImpl.setPlaceholderParserStatic(parser);
+    }
+
+    /**
      * Clears all API-registered holograms and displays.
      * This is called when the server shuts down or the mod is reloaded.
      * Most mods will not need to call this directly.
@@ -154,6 +164,16 @@ public interface HoloDisplaysAPI {
      * @return True if update was successful, false if display not found or update failed
      */
     boolean updateDisplay(String id, DisplayData display);
+
+    /**
+     * Replaces a registered text display with a newly built one, like {@link #updateDisplay(String, DisplayData)}.
+     * Lets Java callers update text without building DisplayData themselves.
+     *
+     * @param id      The unique identifier of the display to update
+     * @param builder A consumer to configure the new text display
+     * @return True if update was successful, false if display not found or update failed
+     */
+    boolean updateTextDisplay(String id, Consumer<TextDisplayBuilder> builder);
 
     /**
      * Checks if a display with the given ID is registered.

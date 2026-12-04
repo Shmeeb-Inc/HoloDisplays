@@ -67,4 +67,8 @@ public final class HoloDisplaysAPIInternal {
     public static HologramData getHologramUnchecked(String id) {
         return HoloDisplaysAPIImpl.getHologramStatic(id);
     }
+
+    public static PlaceholderParser getPlaceholderParserUnchecked() {
+        return HoloDisplaysAPIImpl.getPlaceholderParserStatic();
+    }
 }

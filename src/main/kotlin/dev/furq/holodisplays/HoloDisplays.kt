@@ -9,17 +9,23 @@ import dev.furq.holodisplays.handlers.HologramHandler
 import dev.furq.holodisplays.handlers.PacketHandler
 import dev.furq.holodisplays.handlers.TickHandler
 import dev.furq.holodisplays.handlers.ViewerHandler
-import net.fabricmc.api.ModInitializer
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
-import net.fabricmc.loader.api.FabricLoader
+import dev.furq.holodisplays.utils.Permissions
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerPlayer
+import net.neoforged.fml.common.Mod
+import net.neoforged.fml.loading.FMLPaths
+import net.neoforged.neoforge.common.NeoForge
+import net.neoforged.neoforge.event.RegisterCommandsEvent
+import net.neoforged.neoforge.event.entity.player.PlayerEvent
+import net.neoforged.neoforge.event.server.ServerStartingEvent
+import net.neoforged.neoforge.event.server.ServerStoppingEvent
+import net.neoforged.neoforge.event.tick.ServerTickEvent
+import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-class HoloDisplays : ModInitializer {
+@Mod("holodisplays")
+class HoloDisplays {
     companion object {
         const val MOD_ID = "HoloDisplays"
         const val VERSION = "0.4.8"
@@ -29,7 +35,7 @@ class HoloDisplays : ModInitializer {
             private set
     }
 
-    override fun onInitialize() {
+    init {
         registerServerEvents()
         initializeHandlers()
         registerCommands()
@@ -47,19 +53,20 @@ class HoloDisplays : ModInitializer {
     }
 
     private fun registerServerEvents() = safeCall {
-        ServerLifecycleEvents.SERVER_STARTING.register { SERVER = it }
-        ServerTickEvents.END_SERVER_TICK.register { server ->
-            handleServerTick(server)
+        NeoForge.EVENT_BUS.addListener(ServerStartingEvent::class.java) { SERVER = it.server }
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post::class.java) { event ->
+            handleServerTick(event.server)
         }
 
-        ServerPlayConnectionEvents.JOIN.register { handler, _, _ ->
-            ViewerHandler.updatePlayerVisibility(handler.player)
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent::class.java) { event ->
+            (event.entity as? ServerPlayer)?.let(ViewerHandler::updatePlayerVisibility)
         }
-        ServerPlayConnectionEvents.DISCONNECT.register { handler, _ ->
-            ViewerHandler.clearViewers(handler.player)
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent::class.java) { event ->
+            (event.entity as? ServerPlayer)?.let(ViewerHandler::clearViewers)
         }
+        NeoForge.EVENT_BUS.addListener(PermissionGatherEvent.Nodes::class.java) { it.addNodes(Permissions.ADMIN) }
 
-        ServerLifecycleEvents.SERVER_STOPPING.register {
+        NeoForge.EVENT_BUS.addListener(ServerStoppingEvent::class.java) {
             HoloDisplaysAPIInternal.clearAll()
             HologramHandler.clearWorldCache()
             TickHandler.init()
@@ -68,15 +75,15 @@ class HoloDisplays : ModInitializer {
     }
 
     private fun initializeHandlers() = safeCall {
-        val configDir = FabricLoader.getInstance().configDir.resolve(MOD_ID)
+        val configDir = FMLPaths.CONFIGDIR.get().resolve(MOD_ID)
         ConfigManager.init(configDir)
         HologramHandler.init()
         TickHandler.init()
     }
 
     private fun registerCommands() = safeCall {
-        CommandRegistrationCallback.EVENT.register { dispatcher, _, _ ->
-            MainCommand.register(dispatcher)
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent::class.java) { event ->
+            MainCommand.register(event.dispatcher)
         }
     }
 }

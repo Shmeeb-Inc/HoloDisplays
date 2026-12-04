@@ -1,5 +1,7 @@
 package dev.furq.holodisplays.handlers
 
+import com.mojang.brigadier.StringReader
+import dev.furq.holodisplays.HoloDisplays
 import dev.furq.holodisplays.api.HoloDisplaysAPIInternal
 import dev.furq.holodisplays.data.DisplayData
 import dev.furq.holodisplays.data.HologramData
@@ -9,6 +11,7 @@ import dev.furq.holodisplays.mixin.*
 import it.unimi.dsi.fastutil.ints.IntArrayList
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap
 import net.minecraft.core.component.DataComponents
+import net.minecraft.commands.arguments.item.ItemParser
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
@@ -18,11 +21,9 @@ import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.server.level.ServerPlayer
-//~ if >=26.2 'EntityType' -> 'EntityTypes'
-import net.minecraft.world.entity.EntityTypes
+import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.ai.attributes.AttributeInstance
 import net.minecraft.world.entity.ai.attributes.Attributes
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.CustomModelData
 import net.minecraft.world.phys.Vec3
@@ -68,7 +69,16 @@ object PacketHandler {
         return resolved
     }
 
-    private val itemStackPrototypes = ConcurrentHashMap<Item, ItemStack>()
+    private val itemStackPrototypes = ConcurrentHashMap<String, ItemStack>()
+
+    private fun createItemStack(display: ItemDisplay): ItemStack {
+        val item = McRegistries.getItemOrThrow(display.id)
+        val components = display.components ?: return ItemStack(item, 1)
+        val registries = HoloDisplays.SERVER?.registryAccess() ?: throw DisplayException("Item components need a running server")
+        val parsed = ItemParser(registries).parse(StringReader(display.id + components))
+        // Lets items migrate legacy custom data, e.g. Pixelmon sprites keyed by ndex
+        return ItemStack(parsed.item(), 1, parsed.components()).also { item.verifyComponentsAfterLoad(it) }
+    }
 
     private fun getNextEntityId(): Int = recycledIds.firstOrNull()?.also(recycledIds::remove) ?: --nextEntityId
 
@@ -150,11 +160,9 @@ object PacketHandler {
         headYaw: Double = 0.0
     ): ClientboundAddEntityPacket = safeCall {
         val entityType = when (display) {
-            //~ if >=26.2 'EntityType' -> 'EntityTypes' {
-            is TextDisplay -> EntityTypes.TEXT_DISPLAY
-            is ItemDisplay -> EntityTypes.ITEM_DISPLAY
-            is BlockDisplay -> EntityTypes.BLOCK_DISPLAY
-            //~}
+            is TextDisplay -> EntityType.TEXT_DISPLAY
+            is ItemDisplay -> EntityType.ITEM_DISPLAY
+            is BlockDisplay -> EntityType.BLOCK_DISPLAY
             is EntityDisplay -> McRegistries.getEntityTypeOrThrow(display.id)
             else -> throw DisplayException("Unknown display type")
         }
@@ -335,14 +343,11 @@ object PacketHandler {
 
     private fun itemDisplayProperties(display: ItemDisplay): List<SynchedEntityData.DataValue<*>> = safeCall(default = emptyList()) {
         buildList {
-            val item = McRegistries.getItemOrThrow(display.id)
-
-            val itemStack = itemStackPrototypes.getOrPut(item) { ItemStack(item, 1) }.copy()
+            val itemStack = itemStackPrototypes.getOrPut(display.id + display.components.orEmpty()) { createItemStack(display) }.copy()
             display.customModelData?.also { cmd ->
                 itemStack.set(
                     DataComponents.CUSTOM_MODEL_DATA,
-                    //~ if >1.21.3 'cmd' -> 'listOf(cmd.toFloat()), listOf(), listOf(), listOf()'
-                    CustomModelData(listOf(cmd.toFloat()), listOf(), listOf(), listOf())
+                    CustomModelData(cmd)
                 )
             }
 

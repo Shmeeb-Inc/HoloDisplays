@@ -1,7 +1,7 @@
 package dev.furq.holodisplays.gui
 
+import dev.furq.holodisplays.utils.AnvilInputGui
 import dev.furq.holodisplays.utils.GuiUtils
-import eu.pb4.sgui.api.gui.AnvilInputGui
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.Items
@@ -14,7 +14,7 @@ object AnvilInput {
         onSubmit: (String) -> Unit,
         onCancel: () -> Unit = {}
     ) {
-        object : AnvilInputGui(player, false) {
+        object : AnvilInputGui(player) {
             override fun onInput(text: String) {
                 setSlot(2, GuiUtils.createGuiItem(
                     name = text,

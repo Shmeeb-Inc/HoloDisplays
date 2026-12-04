@@ -58,13 +58,13 @@ object HologramManager {
 
     fun createHologram(name: String, player: ServerPlayer) = requireHologramNew(name, player.createCommandSourceStack()) {
         val defaultDisplayName = "${name}_text"
-        val defaultDisplay = DisplayData(TextDisplay(mutableListOf("<gr #ffffff #008000>Hello, %player:name%</gr>")))
+        // MiniMessage and Text Placeholder API both read <gradient>; ForgeCoreEC resolves %player:displayname%
+        val defaultDisplay = DisplayData(TextDisplay(mutableListOf("<gradient:#ffffff:#008000>Hello, %player:displayname%</gradient>")))
         DisplayConfig.saveDisplay(defaultDisplayName, defaultDisplay)
 
         val hologram = HologramData(
             displays = mutableListOf(HologramData.DisplayLine(defaultDisplayName)),
-            //~ if >=1.21.11 'location' -> 'identifier'
-            position = createPosition(player.position(), player.level().dimension().identifier().toString()),
+            position = createPosition(player.position(), player.level().dimension().location().toString()),
             rotation = Vector3f(),
             scale = Vector3f(1f),
             billboardMode = BillboardConstraints.CENTER,

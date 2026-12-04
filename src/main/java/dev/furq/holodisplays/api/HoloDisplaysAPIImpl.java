@@ -25,6 +25,7 @@ public record HoloDisplaysAPIImpl(String modId) implements HoloDisplaysAPI {
     private static final Logger LOGGER = LoggerFactory.getLogger(HoloDisplaysAPIImpl.class);
     private static final Map<String, HologramData> apiHolograms = new ConcurrentHashMap<>();
     private static final Map<String, DisplayData> apiDisplays = new ConcurrentHashMap<>();
+    private static volatile PlaceholderParser placeholderParser = PlaceholderParser.PLAIN;
 
     public HoloDisplaysAPIImpl {
         if (modId == null || modId.isEmpty()) {
@@ -59,6 +60,14 @@ public record HoloDisplaysAPIImpl(String modId) implements HoloDisplaysAPI {
 
     static HologramData getHologramStatic(String id) {
         return apiHolograms.get(id);
+    }
+
+    static PlaceholderParser getPlaceholderParserStatic() {
+        return placeholderParser;
+    }
+
+    static void setPlaceholderParserStatic(PlaceholderParser parser) {
+        placeholderParser = Objects.requireNonNull(parser, "parser");
     }
 
     private static BillboardConstraints parseBillboardMode(String mode) {
@@ -270,6 +279,13 @@ public record HoloDisplaysAPIImpl(String modId) implements HoloDisplaysAPI {
             LOGGER.error("Failed to update display {}: {}", id, e.getMessage());
             return false;
         }
+    }
+
+    @Override
+    public boolean updateTextDisplay(String id, Consumer<TextDisplayBuilder> builder) {
+        TextDisplayBuilderImpl textBuilder = new TextDisplayBuilderImpl();
+        builder.accept(textBuilder);
+        return updateDisplay(id, new DisplayData(textBuilder.build()));
     }
 
     @Override

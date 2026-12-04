@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="GPL-3.0"
+issueTrackerURL="https://github.com/Furqit/HoloDisplays/issues"
+
+[[mods]]
+modId="holodisplays"
+version="${version}"
+displayName="HoloDisplays"
+authors="Furq"
+displayURL="https://modrinth.com/mod/holodisplays"
+description='''A high-performance, packet-based hologram system utilizing Minecraft's display entities for optimal efficiency and flexibility.'''
+
+[[mixins]]
+config="holodisplays.mixins.json"
+
+[[dependencies.holodisplays]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.holodisplays]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+# Supplies the Kotlin stdlib and kotlinx-serialization this mod is compiled against
+[[dependencies.holodisplays]]
+modId="kotlinforforge"
+type="required"
+versionRange="[${kff_version},6)"
+ordering="NONE"
+side="BOTH"

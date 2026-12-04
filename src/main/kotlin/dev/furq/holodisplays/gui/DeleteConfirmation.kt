@@ -21,8 +21,7 @@ object DeleteConfirmation {
         gui.apply {
             setSlot(11, GuiUtils.createGuiItem(
                 name = "Confirm",
-                //~ if >=26.2 'LIME_CONCRETE' -> 'CONCRETE.lime'
-                item = Items.CONCRETE.lime,
+                item = Items.LIME_CONCRETE,
                 lore = buildList {
                     addAll(GuiUtils.createActionLore("Click to delete"))
                     addAll(GuiUtils.createCurrentValueLore("Type", type))
@@ -38,8 +37,7 @@ object DeleteConfirmation {
 
             setSlot(15, GuiUtils.createGuiItem(
                 name = "Cancel",
-                //~ if >=26.2 'RED_CONCRETE' -> 'CONCRETE.red'
-                item = Items.CONCRETE.red,
+                item = Items.RED_CONCRETE,
                 lore = GuiUtils.createActionLore("Click to cancel")
             )) { _, _, _, _ -> returnGui() }
 

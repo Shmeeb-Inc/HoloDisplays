@@ -6,42 +6,25 @@ import dev.furq.holodisplays.config.DisplayConfig
 import dev.furq.holodisplays.config.HologramConfig
 import dev.furq.holodisplays.data.HologramData
 import dev.furq.holodisplays.data.display.TextDisplay
-import eu.pb4.placeholders.api.PlaceholderContext
-import eu.pb4.placeholders.api.Placeholders
-import eu.pb4.placeholders.api.node.TextNode
-import eu.pb4.placeholders.api.parsers.NodeParser
-import eu.pb4.placeholders.api.parsers.TagParser
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBundlePacket
-//? if >=26.1
-import eu.pb4.placeholders.api.ServerPlaceholderContext
 import net.minecraft.server.level.ServerPlayer
 
 object TickHandler {
     private var ticks = 0
     private const val MAX_ANIMATION_CACHE_SIZE = 256
     private const val MAX_TEXT_CACHE_SIZE = 512
-    private const val MAX_PLACEHOLDER_NODE_CACHE_SIZE = 128
     private val animationCache = object : LinkedHashMap<Pair<String, Int>, String>(MAX_ANIMATION_CACHE_SIZE, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<String, Int>, String>): Boolean {
             return size > MAX_ANIMATION_CACHE_SIZE
         }
     }
-    private val placeholderParser by lazy {
-        //~ if >=26.1 'DEFAULT_PLACEHOLDER_PARSER' -> 'SERVER_PLACEHOLDER_PARSER'
-        NodeParser.merge(TagParser.DEFAULT, Placeholders.SERVER_PLACEHOLDER_PARSER)
-    }
     private val animationRegex = "<animation:([^>]+)>".toRegex()
     private val textCache = object : LinkedHashMap<String, CachedTextInfo>(MAX_TEXT_CACHE_SIZE, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedTextInfo>): Boolean {
             return size > MAX_TEXT_CACHE_SIZE
-        }
-    }
-    private val placeholderNodeCache = object : LinkedHashMap<String, TextNode>(MAX_PLACEHOLDER_NODE_CACHE_SIZE, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, TextNode>): Boolean {
-            return size > MAX_PLACEHOLDER_NODE_CACHE_SIZE
         }
     }
 
@@ -166,21 +149,13 @@ object TickHandler {
         return intervals to unknown
     }
 
-    private fun placeholderNode(text: String): TextNode =
-        placeholderNodeCache.getOrPut(text) { placeholderParser.parseNode(text) }
-
     private fun hasDynamicPlaceholders(text: String): Boolean {
         val stripped = if (animationRegex.containsMatchIn(text)) animationRegex.replace(text, "") else text
-        return placeholderNode(stripped).isDynamic
+        return HoloDisplaysAPIInternal.getPlaceholderParserUnchecked().isDynamic(stripped)
     }
 
     private fun processPlaceholders(text: String, player: ServerPlayer): Component {
-        return resolveNode(placeholderNode(text), player)
-    }
-
-    private fun resolveNode(node: TextNode, player: ServerPlayer): Component {
-        //~ if >=26.1 'toText(PlaceholderContext.of(player))' -> 'toComponent(ServerPlaceholderContext.of(player))'
-        return node.toComponent(ServerPlaceholderContext.of(player))
+        return HoloDisplaysAPIInternal.getPlaceholderParserUnchecked().parse(text, player)
     }
 
     fun processText(text: String, player: ServerPlayer): Component {
