@@ -1,5 +1,6 @@
 plugins {
     `java-library`
+    `maven-publish`
     id("net.neoforged.moddev") version "2.0.149"
     // Same Kotlin as the runtime Kotlin for Forge ships (kff_version)
     kotlin("jvm") version "2.4.21"
@@ -25,6 +26,8 @@ repositories {
     }
 }
 
+configurations.all { resolutionStrategy.cacheChangingModulesFor(0, "seconds") }
+
 neoForge {
     version = property("neo_version") as String
 }
@@ -48,3 +51,24 @@ val copyToBuildPath by tasks.registering(Copy::class) {
     into(buildPath?.replace("%home%", System.getProperty("user.home")) ?: "")
 }
 tasks.jar { finalizedBy(copyToBuildPath) }
+
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            from(components["java"])
+            // PokeSaga's coordinates, in the same version scheme as the EC mods; the jar keeps its upstream name
+            groupId = "net.shmeeb"
+            artifactId = "holodisplays"
+            version = "$mcVersion-neoforge+$modVersion-SNAPSHOT"
+        }
+    }
+    repositories {
+        maven("https://nexus.shmeeb.net/repository/development/") {
+            name = "nexus"
+            credentials {
+                username = findProperty("NEXUS_USERNAME") as String? ?: System.getenv("NEXUS_USERNAME")
+                password = findProperty("NEXUS_PASSWORD") as String? ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
+    }
+}
