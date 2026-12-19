@@ -52,6 +52,18 @@ val copyToBuildPath by tasks.registering(Copy::class) {
 }
 tasks.jar { finalizedBy(copyToBuildPath) }
 
+// Git-Commit and Jenkins-Build: testserver_pixelmon boot.sh prints both for every jar it boots
+val gitCommit = providers.exec {
+    commandLine("git", "-C", rootDir.absolutePath, "rev-parse", "HEAD")
+    isIgnoreExitValue = true
+}.standardOutput.asText.get().trim()
+tasks.withType<Jar>().configureEach {
+    manifest.attributes(mapOf(
+        "Git-Commit" to gitCommit.ifEmpty { "unknown" },
+        "Jenkins-Build" to (System.getenv("BUILD_NUMBER")?.let { "${System.getenv("JOB_NAME")} #$it" } ?: "local"),
+    ))
+}
+
 publishing {
     publications {
         create<MavenPublication>("mavenJava") {
