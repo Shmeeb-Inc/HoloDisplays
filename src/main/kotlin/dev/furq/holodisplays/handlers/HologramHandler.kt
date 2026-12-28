@@ -1,6 +1,7 @@
 package dev.furq.holodisplays.handlers
 
 import dev.furq.holodisplays.HoloDisplays
+import dev.furq.holodisplays.api.HoloDisplaysAPIInternal
 import dev.furq.holodisplays.config.HologramConfig
 import dev.furq.holodisplays.data.HologramData
 import dev.furq.holodisplays.handlers.ErrorHandler.safeCall
@@ -45,6 +46,11 @@ object HologramHandler {
             ViewerHandler.createTracker(name)
             ViewerHandler.updateHologramIndex(name, data.position)
             ViewerHandler.respawnForAllObservers(name)
+        }
+        // other mods register theirs once, so a reload has to put them back in the index it cleared
+        HoloDisplaysAPIInternal.forEachApiHologramUnchecked { name, data ->
+            ViewerHandler.createTracker(name)
+            ViewerHandler.updateHologramIndex(name, data.position)
         }
     }
 

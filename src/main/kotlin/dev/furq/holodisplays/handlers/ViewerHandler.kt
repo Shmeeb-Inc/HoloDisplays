@@ -39,7 +39,7 @@ object ViewerHandler {
     fun getObserverCount(name: String): Int = observers[name]?.size ?: 0
 
     fun resetAllObservers() {
-        HologramConfig.getHolograms().keys.forEach { name ->
+        observers.keys.forEach { name ->
             removeHologramFromAllViewers(name)
         }
         hologramChunkMap.clear()
