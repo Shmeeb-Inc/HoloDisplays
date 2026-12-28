@@ -49,7 +49,11 @@ open class ServerGui(private val type: MenuType<*>, private val player: ServerPl
         }, title))
     }
 
-    fun close() = player.closeContainer()
+    // As in sgui, a menu that another one already replaced has nothing to close: a prompt closes itself after its
+    // callback opened the next prompt
+    fun close() {
+        if (menu != null && player.containerMenu === menu) player.closeContainer()
+    }
 
     protected fun click(slot: Int, button: Int, action: VanillaClickType) {
         val type = when {

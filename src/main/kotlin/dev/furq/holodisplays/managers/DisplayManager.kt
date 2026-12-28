@@ -157,7 +157,9 @@ object DisplayManager {
                 return
             }
 
-            updateProperty(name, source, Rotation(rotation),
+            // A reset clears the display's own rotation; a stored 0,0,0 would keep overriding the hologram's
+            val isReset = pitch == null || yaw == null || roll == null
+            updateProperty(name, source, Rotation(rotation.takeUnless { isReset }),
                 FeedbackType.ROTATION_UPDATED, *FeedbackManager.formatRotation(rotation.x, rotation.y, rotation.z))
         }
     }
