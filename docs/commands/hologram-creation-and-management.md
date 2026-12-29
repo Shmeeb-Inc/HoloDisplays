@@ -96,6 +96,22 @@ These commands handle holograms: creating, listing, deleting, editing, moving, a
     ```
 * **Output**: Opens editor. Feedback: "Hologram moved".
 
+## Teleport to Hologram
+
+```
+/holodisplays hologram tp <name>
+```
+
+* **Description**: Teleports you to the hologram, in whichever world it is in.
+* **Arguments**:
+  * `<name>`: ID (suggests).
+*   **Example**:
+
+    ```
+    /hd hologram tp myholo
+    ```
+* **Output**: Feedback: "Teleported to hologram 'myholo'".
+
 ## Line Commands (Manage Displays in Hologram)
 
 ```

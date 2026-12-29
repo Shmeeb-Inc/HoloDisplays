@@ -5,6 +5,7 @@ enum class FeedbackType(private val template: String, val isError: Boolean = fal
     HOLOGRAM_CREATED("Hologram '{name}' created successfully"),
     HOLOGRAM_DELETED("Hologram '{name}' has been removed"),
     HOLOGRAM_UPDATED("Hologram updated: {detail}"),
+    HOLOGRAM_TELEPORTED("Teleported to hologram '{name}'"),
     DISPLAY_CREATED("Created new {type} display '{name}'"),
     DISPLAY_DELETED("Display '{name}' has been removed"),
     DISPLAY_UPDATED("Display updated: {detail}"),
@@ -30,6 +31,7 @@ enum class FeedbackType(private val template: String, val isError: Boolean = fal
     // Error Messages
     HOLOGRAM_EXISTS("Hologram '{name}' already exists. Choose a different name", true),
     HOLOGRAM_NOT_FOUND("Hologram '{name}' not found. Check the name and try again", true),
+    WORLD_NOT_FOUND("World '{world}' not found", true),
     DISPLAY_EXISTS("Display '{name}' already exists. Choose a different name", true),
     DISPLAY_NOT_FOUND("Display '{name}' not found. Check the name and try again", true),
     INVALID_SCALE("Invalid scale value. Must be at least 0.1", true),

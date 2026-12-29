@@ -50,6 +50,7 @@ object MainCommand {
             .then(ListCommand.registerHolograms())
             .then(DeleteCommand.registerHologram())
             .then(MoveCommand.register())
+            .then(TeleportCommand.register())
             .then(HologramEditCommand.register())
             .then(LineCommand.register())
             .then(NearCommand.register())
