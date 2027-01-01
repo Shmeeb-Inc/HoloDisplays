@@ -25,7 +25,8 @@ object ViewerHandler {
     private data class VisibilityCacheEntry(
         val chunkLong: Long,
         val world: String,
-        val nearby: Set<String>
+        // the holograms around the player plus the ones they were viewing when the entry was made
+        val candidates: Set<String>
     )
 
     private fun getPlayer(uuid: UUID): ServerPlayer? = playerManager?.getPlayer(uuid)
@@ -75,6 +76,7 @@ object ViewerHandler {
         val hologramData = HologramConfig.getHologramOrAPI(name) ?: return@safeCall
         val observerSet = createTracker(name)
         if (observerSet.add(player.uuid)) {
+            visibilityCache.remove(player.uuid)
             showHologramToPlayer(player, name, hologramData)
         }
     }
@@ -188,10 +190,11 @@ object ViewerHandler {
         val viewDistance = playerManager?.viewDistance ?: 10
 
         val cached = visibilityCache[player.uuid]
-        val nearbyHolograms: Set<String> = if (cached != null && cached.chunkLong == playerChunkLong && cached.world == playerWorld) {
-            cached.nearby
+        val candidates: Set<String> = if (cached != null && cached.chunkLong == playerChunkLong && cached.world == playerWorld) {
+            cached.candidates
         } else {
-            val nearby = mutableSetOf<String>()
+            // finding what a player views means going through every hologram's viewers, so only when something changed
+            val nearby = observers.entries.filter { it.value.contains(player.uuid) }.mapTo(mutableSetOf()) { it.key }
             for (x in -viewDistance..viewDistance) {
                 for (z in -viewDistance..viewDistance) {
                     val chunkLong = ChunkPos.asLong(playerChunkX + x, playerChunkZ + z)
@@ -202,9 +205,7 @@ object ViewerHandler {
             nearby
         }
 
-        val potentialHolograms = nearbyHolograms + (observers.entries.filter { it.value.contains(player.uuid) }.map { it.key })
-
-        potentialHolograms.forEach { name ->
+        candidates.forEach { name ->
             val hologram = HologramConfig.getHologramOrAPI(name) ?: return@forEach
             val isCurrentlyViewing = isViewing(player, name)
 
@@ -215,8 +216,8 @@ object ViewerHandler {
                 return@forEach
             }
 
-            val shouldView = ConditionEvaluator.evaluate(hologram.conditionalPlaceholder, player) &&
-                    HologramHandler.isPlayerInRange(player, hologram.world, hologram.position.x, hologram.position.y, hologram.position.z, hologram.viewRange)
+            val shouldView = HologramHandler.isPlayerInRange(player, hologram.world, hologram.position.x, hologram.position.y, hologram.position.z, hologram.viewRange) &&
+                    ConditionEvaluator.evaluate(hologram.conditionalPlaceholder, player)
 
             when {
                 shouldView && !isCurrentlyViewing -> addViewer(player, name)
